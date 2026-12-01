@@ -23,6 +23,20 @@ brew install erdlens/tap/erdlens
 
 Or grab a binary from the [Releases page](https://github.com/erdlens/erdlens/releases).
 
+Or use Docker Hub (`erdlens/erdlens`):
+
+```sh
+# Generate a .erd file (stdout → host file; no writable mount needed)
+docker run --rm erdlens/erdlens \
+  generate --dsn "$DATABASE_URL" > schema.erd
+
+# View a local .erd file (publish the port; bind all interfaces inside the container)
+docker run --rm -p 8787:8787 -v "$PWD:/work" -w /work \
+  erdlens/erdlens view schema.erd --addr 0.0.0.0:8787 --no-browser
+```
+
+Then open `http://localhost:8787`. Add `--user "$(id -u):$(id -g)"` when the container must write files on the host (`-o`, or layout saves back to the `.erd`). To reach Postgres on the host machine, use `host.docker.internal` in the DSN (Docker Desktop) or `--network host` (Linux).
+
 ## Quickstart
 
 ```sh
@@ -193,6 +207,7 @@ make check                  # vet + test
 make check-offline          # verify no external URLs in built dist/
 make pages                  # GitHub Pages playground → web/pages-dist/
 make check-wasm             # assert WASM has no DB driver symbols
+make docker                 # local image → erdlens:dev
 
 # Dev loop with hot reload
 make dev-api   # terminal 1: Go server on :8787

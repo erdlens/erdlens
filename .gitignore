@@ -2,6 +2,7 @@
 /bin/
 /erdlens
 *.exe
+.docker/
 
 # Go
 *.test

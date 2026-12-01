@@ -64,7 +64,45 @@ release:
     brew install erdlens/tap/erdlens
     ```
 
+    Or pull the Docker image:
+
+    ```sh
+    docker run --rm erdlens/erdlens:{{ .Version }} version
+    ```
+
     Or download the binary for your platform below.
+
+dockers:
+  - image_templates:
+      - "erdlens/erdlens:{{ .Version }}-amd64"
+    use: buildx
+    dockerfile: Dockerfile
+    goos: linux
+    goarch: amd64
+    build_flag_templates:
+      - "--pull"
+      - "--platform=linux/amd64"
+  - image_templates:
+      - "erdlens/erdlens:{{ .Version }}-arm64"
+    use: buildx
+    dockerfile: Dockerfile
+    goos: linux
+    goarch: arm64
+    build_flag_templates:
+      - "--pull"
+      - "--platform=linux/arm64"
+
+docker_manifests:
+  - name_template: "erdlens/erdlens:{{ .Version }}"
+    image_templates:
+      - "erdlens/erdlens:{{ .Version }}-amd64"
+      - "erdlens/erdlens:{{ .Version }}-arm64"
+  - name_template: "erdlens/erdlens:latest"
+    # Skip :latest on snapshots and prereleases.
+    skip_push: auto
+    image_templates:
+      - "erdlens/erdlens:{{ .Version }}-amd64"
+      - "erdlens/erdlens:{{ .Version }}-arm64"
 
 brews:
   - name: erdlens

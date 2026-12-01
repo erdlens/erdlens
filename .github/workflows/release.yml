@@ -8,12 +8,15 @@ name: release
 #   - build the frontend (via `before` hooks in .goreleaser.yaml)
 #   - cross-compile the Go binary for linux/darwin/windows × amd64/arm64
 #   - upload archives + checksums to the matching GitHub Release
+#   - push multi-arch Docker images to Docker Hub (erdlens/erdlens)
 #   - open a PR / commit an updated Formula to erdlens/homebrew-tap
 #
 # Required repository secrets:
 #   HOMEBREW_TAP_GITHUB_TOKEN   PAT with `contents: write` on the
 #                               `erdlens/homebrew-tap` repo. Fine-grained token
 #                               scoped to that single repo is recommended.
+#   DOCKERHUB_USERNAME          Docker Hub user or org (erdlens)
+#   DOCKERHUB_TOKEN             Docker Hub access token with push to erdlens/erdlens
 #
 # GITHUB_TOKEN is provided automatically and used for the release itself.
 
@@ -49,6 +52,18 @@ jobs:
       - name: Install frontend deps
         working-directory: web
         run: npm ci
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v7

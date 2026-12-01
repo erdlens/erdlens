@@ -112,9 +112,18 @@ The `release` workflow runs GoReleaser, which:
 
 - Cross-compiles for linux/darwin/windows × amd64/arm64
 - Creates a GitHub release with archives + checksums
+- Pushes multi-arch Docker images to Docker Hub (`erdlens/erdlens`)
 - Opens a commit against `erdlens/homebrew-tap` bumping the Formula
 
-Required secret on the `erdlens` repo: `HOMEBREW_TAP_GITHUB_TOKEN` (fine-grained PAT with `contents: write` on `erdlens/homebrew-tap`).
+Required secrets on the `erdlens` repo:
+
+| Secret | Purpose |
+|---|---|
+| `HOMEBREW_TAP_GITHUB_TOKEN` | Fine-grained PAT with `contents: write` on `erdlens/homebrew-tap` |
+| `DOCKERHUB_USERNAME` | Docker Hub user or org (`erdlens`) |
+| `DOCKERHUB_TOKEN` | Docker Hub access token with push access to `erdlens/erdlens` |
+
+Local image without a release: `make docker` → `erdlens:dev`.
 
 ## License
 

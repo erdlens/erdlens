@@ -77,9 +77,16 @@ check-wasm: ## Fail if WASM contains DB driver / DSN code
 		echo "✅ WASM has no database connection symbols"; \
 	fi
 
+.PHONY: docker
+docker: web ## Build a local Linux image tagged erdlens:dev
+	@mkdir -p .docker
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="$(GO_LDFLAGS)" -o .docker/erdlens ./cmd/erdlens
+	docker build -t erdlens:dev -f Dockerfile .docker
+	@echo "→ erdlens:dev"
+
 .PHONY: clean
 clean: ## Remove build artifacts
-	rm -rf bin web/dist/assets web/dist/index-*.html web/pages-dist web/public-pages/wasm/erdlens.wasm
+	rm -rf bin .docker web/dist/assets web/dist/index-*.html web/pages-dist web/public-pages/wasm/erdlens.wasm
 	@echo "→ cleaned"
 
 ##@ Run
